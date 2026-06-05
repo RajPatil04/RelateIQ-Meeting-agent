@@ -73,7 +73,7 @@ For the following User Message, extract any relevant details:
 "{user_message}"
 
 Output the extracted memories as a JSON list of objects, each containing:
-- "content": the concise fact statement written in the third person (e.g. "John promised to send the API documentation by Friday", "User needs to send John the slides")
+- "content": the concise fact statement written in the third person (e.g. "John promised to send the API documentation by Friday", "User needs to send John the slides"). If referring to the AI helper or assistant, always refer to them as "Nexus" (never as "assistant", "AI", "AI agent", or "relateiq-bank").
 - "type": must be exactly one of: "meeting", "contact", "promise", "action_item", "decision"
 - "contact": the name of the main contact associated with this memory (e.g., "John"), or an empty string if none.
 - "meeting": the name or details of the associated meeting (e.g., "Meeting with John"), or an empty string if none.
@@ -143,3 +143,83 @@ Return ONLY the raw JSON list, no markdown wrapper (do NOT wrap in ```json)."""
         except Exception as e:
             logger.exception("Error during memory extraction and retention.")
             return []
+
+    async def check_for_conflict(self, user_message: str, memories_context: str) -> Optional[dict]:
+        """
+        Check if the user's latest message contradicts any recalled past memories.
+        """
+        if not self.groq.client:
+            # Mock mode check for conflicts (e.g. if user budget contradicts John's $30,000 pending)
+            msg_lower = user_message.lower()
+            
+            # If user mentions another team or contact, do not trigger conflict
+            other_entities = ["alice", "bob", "different team", "another team", "other team", "team b", "team beta"]
+            if any(e in msg_lower for e in other_entities):
+                return None
+                
+            if "budget" in msg_lower:
+                import re
+                numbers = re.findall(r'\b\d+(?:,\d+)?\b', user_message)
+                for num in numbers:
+                    val_str = num.replace(",", "")
+                    try:
+                        val = int(val_str)
+                        if val != 30000 and val != 30:
+                            return {
+                                "has_conflict": True,
+                                "conflict_details": f"The user mentioned a budget of ${num}, which contradicts a past memory stating that John's budget approval is pending at $30,000.",
+                                "original_memory": "John promised API documentation. Budget approval is pending at $30,000."
+                            }
+                    except ValueError:
+                        continue
+            return None
+
+        prompt = f"""You are a precise meeting contradiction auditor.
+Analyze the User's Latest Message against the list of retrieved memories from past meetings/conversations.
+Determine if the User's Latest Message contains a contradiction or conflict with any of the past memories.
+
+A contradiction or conflict ONLY occurs if the User's Latest Message directly contradicts a fact/decision/promise/date/budget about the SAME contact, the SAME project, or the SAME meeting.
+If the User's Latest Message refers to a DIFFERENT team, a DIFFERENT contact, or a DIFFERENT meeting/project than the retrieved memory, it is NOT a contradiction or conflict (e.g. if John's budget is $30,000, and the user says Alice's budget is $50,000, or a new team's project cost is $50,000, this is NOT a contradiction).
+
+Past Memories:
+{memories_context}
+
+User's Latest Message:
+"{user_message}"
+
+If there is a conflict/contradiction:
+Output a JSON object with:
+- "has_conflict": true
+- "conflict_details": A concise warning description explaining the contradiction (e.g., "The user mentioned a budget of $50,000, but a past memory from June 10 indicates the budget cap is $30,000.")
+- "original_memory": The specific memory that was contradicted.
+
+If there is NO conflict/contradiction:
+Output exactly:
+{{"has_conflict": false}}
+
+Return ONLY the raw JSON object, no markdown wrappers (do NOT wrap in ```json)."""
+
+        messages = [
+            {"role": "system", "content": "You are a precise JSON auditor. Output raw JSON object only."},
+            {"role": "user", "content": prompt}
+        ]
+
+        try:
+            response = await self.groq.chat_completion(messages)
+            clean_text = response.strip()
+            if clean_text.startswith("```"):
+                lines = clean_text.splitlines()
+                if lines[0].startswith("```"):
+                    lines = lines[1:]
+                if lines[-1].startswith("```"):
+                    lines = lines[:-1]
+                clean_text = "\n".join(lines).strip()
+            
+            data = json.loads(clean_text)
+            if data.get("has_conflict"):
+                return data
+            return None
+        except Exception as e:
+            logger.error(f"Error in conflict detection: {e}")
+            return None
+

@@ -130,6 +130,20 @@ class GroqClient:
         
         user_message_lower = user_message.lower()
         
+        # Scenario 0: Contact detection
+        system_message = ""
+        for m in messages:
+            if m["role"] == "system":
+                system_message = m["content"].lower()
+                break
+                
+        if "precise contact detector" in system_message:
+            if "alice" in user_message_lower:
+                return "Alice"
+            elif "team" in user_message_lower:
+                return "Team"
+            return "John"
+            
         # Scenario 1: Meeting prep
         if "prepare" in user_message_lower or "meeting with" in user_message_lower:
             return (
@@ -154,7 +168,7 @@ class GroqClient:
             
         # Default fallback response
         return (
-            f"Hello! I am RelateIQ, your memory-powered assistant. You asked: \"{user_message}\".\n\n"
+            f"Hello! I am Nexus, your memory-powered meeting intelligence assistant. You asked: \"{user_message}\".\n\n"
             "To unlock my full reasoning power, please configure `GROQ_API_KEY` and `HINDSIGHT_API_KEY` in your `.env` file.\n\n"
             "Currently, I am running in **offline/mock mode**."
         )
