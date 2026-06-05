@@ -1,0 +1,108 @@
+# .gitignore for RELATEIQ project (root)
+# General OS files
+.DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+env/
+venv/
+ENV/
+env*/
+# Python virtual env directories (ignore if present)
+# If you use a .venv folder
+.venv/
+
+# Distribution / packaging
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# PyInstaller
+#  Usually these files are written by a Python script from a template
+#  before PyInstaller builds the exe, so as to inject date/other info into it.
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# Environments
+.env
+*.env
+
+# IDEs and editors
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+*.iml
+*.project
+*.classpath
+
+# Logs
+*.log
+logs/
+
+# Frontend (Node.js)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+# if using lock files
+package-lock.json
+yarn.lock
+
+# Frontend build artifacts
+dist/
+build/
+public/
+# Vite, Next.js, etc.
+/.next
+/.nuxt
+/.cache
+
+# Misc
+*.sqlite3
+*.db
+*.sqlite
+
+# Secret files – do not commit credentials
+*.pem
+*.key
+*.crt
