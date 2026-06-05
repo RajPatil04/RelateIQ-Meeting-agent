@@ -1,6 +1,6 @@
-# RELATEIQ (Phase 1)
+# NEXUS (Phase 1)
 
-RELATEIQ is a memory-powered AI assistant using **Hindsight Memory** (Vectorize.io) and **Groq** (Qwen 32B model). The assistant behaves similarly to ChatGPT but utilizes persistent memory across sessions to personalize responses, automatically extract user preferences/goals, and summarize meeting prep notes without hardcoded keyword triggers.
+NEXUS is a memory-powered AI meeting intelligence assistant using **Hindsight Memory** (Vectorize.io) and **Groq** (Qwen 32B model). The assistant behaves similarly to ChatGPT but utilizes persistent memory across sessions to personalize responses, automatically extract user preferences/goals, and summarize meeting prep notes without hardcoded keyword triggers.
 
 ---
 
@@ -30,7 +30,7 @@ Run memory extraction (Groq analyzes message -> Hindsight retains facts/promises
 ## Folder Structure
 
 ```
-relateiq/
+nexus/
 ├── backend/
 │   ├── app/
 │   │   ├── agents/
@@ -76,7 +76,7 @@ HINDSIGHT_API_KEY=your_hindsight_api_key_here
 HINDSIGHT_PROJECT_ID=your_hindsight_project_id_or_bank_id_here
 
 # Database Configuration
-DATABASE_URL=sqlite:///relateiq.db
+DATABASE_URL=sqlite:///nexus.db
 ```
 
 > [!NOTE]

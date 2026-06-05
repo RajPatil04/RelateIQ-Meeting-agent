@@ -26,12 +26,12 @@ export const MemoryExplorer: React.FC<MemoryExplorerProps> = ({ filterType = "" 
   const [searchQuery, setSearchQuery] = useState('');
   
   // Set default tab based on sidebar shortcut
-  const getDefaultTab = () => {
+  const getDefaultTab = React.useCallback(() => {
     if (filterType === "Meeting Notes") return "meetings";
     if (filterType === "Contacts") return "contacts";
     if (filterType === "Action Items") return "action_items";
     return "meetings"; // default for full explorer
-  };
+  }, [filterType]);
   
   const [activeTab, setActiveTab] = useState<'meetings' | 'contacts' | 'promises' | 'action_items'>(getDefaultTab());
   const [selectedMemory, setSelectedMemory] = useState<Memory | null>(null);
@@ -44,17 +44,15 @@ export const MemoryExplorer: React.FC<MemoryExplorerProps> = ({ filterType = "" 
   const [showAddForm, setShowAddForm] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
-  useEffect(() => {
-    fetchMemories();
-  }, []);
+  const getTabTypeString = (tab: string) => {
+    if (tab === "meetings") return "meeting";
+    if (tab === "contacts") return "contact";
+    if (tab === "promises") return "promise";
+    if (tab === "action_items") return "action_item";
+    return "meeting";
+  };
 
-  useEffect(() => {
-    if (filterType) {
-      setActiveTab(getDefaultTab());
-    }
-  }, [filterType]);
-
-  const fetchMemories = async () => {
+  const fetchMemories = React.useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
@@ -76,15 +74,17 @@ export const MemoryExplorer: React.FC<MemoryExplorerProps> = ({ filterType = "" 
     } finally {
       setLoading(false);
     }
-  };
+  }, [getDefaultTab, selectedMemory]);
 
-  const getTabTypeString = (tab: string) => {
-    if (tab === "meetings") return "meeting";
-    if (tab === "contacts") return "contact";
-    if (tab === "promises") return "promise";
-    if (tab === "action_items") return "action_item";
-    return "meeting";
-  };
+  useEffect(() => {
+    fetchMemories();
+  }, [fetchMemories]);
+
+  useEffect(() => {
+    if (filterType) {
+      setActiveTab(getDefaultTab());
+    }
+  }, [filterType, getDefaultTab]);
 
   const handleDirectRetain = async (e: React.FormEvent) => {
     e.preventDefault();
